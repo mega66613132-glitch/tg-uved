@@ -1,0 +1,6 @@
+{
+  "name": "tg-uved",
+  "displayName": "Уведомления в Telegram",
+  "version": "1.0.0",
+  "description": "Глобальное правило: отправка уведомлений в Telegram при выполнении долгих задач через MCP tg-uved или CLI tg_notify.py."
+}
