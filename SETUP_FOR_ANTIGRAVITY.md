@@ -46,16 +46,17 @@ python tg_notify.py "Привет! Бот успешно настроен." --ti
 ```
 Убедись, что команда завершилась с кодом 0 и пользователь получил сообщение в Telegram.
 
-### Шаг 5. Подключение к Antigravity (MCP + глобальное правило)
+### Шаг 5. Подключение к AI-агенту (Antigravity / Claude Code / Codex)
 1. Сначала проверь установку в режиме `--dry-run`:
-   ```powershell
-   python setup_antigravity.py --dry-run
+   ```bash
+   python setup.py --dry-run
    ```
+   *(По умолчанию скрипт сам определяет установленных агентов: `~/.gemini`, `~/.claude`, `~/.codex`. При необходимости можно указать явно: `--target antigravity`, `--target claude`, `--target codex` или `--target all`.)*
 2. Если всё корректно, выполни установку:
-   ```powershell
-   python setup_antigravity.py
+   ```bash
+   python setup.py
    ```
-   Скрипт аккуратно добавит сервер `tg-uved` в `~/.gemini/config/mcp_config.json` (не удаляя другие серверы) и установит плагин правил в `~/.gemini/config/plugins/tg-uved/`.
+   Скрипт аккуратно пропишет MCP-сервер `tg-uved` и глобальное правило уведомлений для выбранных агентов, не затирая существующие настройки.
 
 ### Шаг 6. Завершение
-Сообщи пользователю, что всё готово, и попроси его **перезапустить Antigravity** (или обновить список MCP-серверов), чтобы инструмент `send_telegram_notification` стал доступен во всех проектах.
+Сообщи пользователю, что всё готово, и попроси его **перезапустить агента** (Antigravity, Claude Code или Codex), чтобы инструмент `send_telegram_notification` стал доступен во всех проектах.

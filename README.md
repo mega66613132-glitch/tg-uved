@@ -1,12 +1,12 @@
 <div align="center">
 
-# 🤖 TG_UVED — Telegram-уведомления для Antigravity
+# 🤖 TG_UVED — Telegram-уведомления для AI-агентов
 
-**Лёгкий CLI-инструмент и stdio MCP-сервер для отправки уведомлений в Telegram от AI-агента — без единой внешней зависимости.**
+**Лёгкий CLI-инструмент и stdio MCP-сервер для отправки уведомлений в Telegram от Antigravity, Claude Code и Codex CLI — без единой внешней зависимости.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(stdlib%20only)-2ea44f?style=for-the-badge)](#)
-[![MCP Server](https://img.shields.io/badge/MCP-stdio%20server-7c3aed?style=for-the-badge)](#возможности)
+[![MCP Server](https://img.shields.io/badge/MCP-Antigravity%20%7C%20Claude%20%7C%20Codex-7c3aed?style=for-the-badge)](#поддерживаемые-агенты)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
 </div>
@@ -15,7 +15,7 @@
 
 ## ✨ Зачем это нужно
 
-Когда AI-агент (например, **Antigravity**) выполняет долгую задачу — крупный рефакторинг, сборку, прогон тестов или фоновое исследование — не нужно постоянно смотреть в экран. Агент сам пришлёт тебе короткое сообщение в Telegram:
+Когда AI-агент выполняет долгую задачу — крупный рефакторинг, сборку, прогон тестов или фоновое исследование — не нужно постоянно смотреть в экран. Агент сам пришлёт тебе короткое сообщение в Telegram:
 
 - ⏳ **Этап / прогресс** (можно без звука `--silent`)
 - ✅ **Успешное завершение** с кратким итогом
@@ -23,25 +23,28 @@
 - ❌ **Ошибка** при падении сборки или тестов
 - ℹ️ **Информационное сообщение**
 
-## 🚀 Возможности
+## 🤖 Поддерживаемые агенты
 
-- **Ноль внешних зависимостей** — работает на чистой стандартной библиотеке Python 3 (`urllib`, `json`, `html`, `argparse`). Не нужен `pip install`.
-- **Готовый MCP-сервер (`mcp_server.py`)** — предоставляет агенту инструмент `send_telegram_notification`.
-- **Глобальное правило для Antigravity** — учит агента автоматически уведомлять о важных этапах долгих задач.
-- **Автоустановщик (`setup_antigravity.py`)** — сам аккуратно прописывает MCP-сервер в `~/.gemini/config/mcp_config.json` (не затирая другие серверы) и устанавливает плагин правил.
-- **Безопасное форматирование и авторазбиение** — экранирует HTML и разбивает длинные тексты (> 4000 символов) на несколько сообщений.
+Скрипт `setup.py` автоматически определяет установленных агентов (или ставит точечно через `--target`) и настраивает MCP-сервер + глобальные правила, не затирая твои существующие конфиги:
+
+| Агент | Куда прописывается MCP-сервер | Куда добавляется глобальное правило | Команда |
+|---|---|---|---|
+| **Antigravity** | `~/.gemini/config/mcp_config.json` | `~/.gemini/config/plugins/tg-uved/rules/AGENTS.md` | `python setup.py --target antigravity` |
+| **Claude Code** | `~/.claude.json` | `~/.claude/CLAUDE.md` | `python setup.py --target claude` |
+| **Codex CLI** | `~/.codex/config.toml` | `~/.codex/AGENTS.md` | `python setup.py --target codex` |
+| **Все сразу / авто** | Все найденные (или все три при `--target all`) | Все найденные | `python setup.py` / `python setup.py --target all` |
 
 ---
 
-## ⚡ Быстрый старт через Antigravity (1 минута)
+## ⚡ Быстрый старт через любого агента (1 минута)
 
 1. **Склонируй репозиторий** в постоянную папку (не удаляй и не перемещай её после настройки — из неё будет запускаться MCP-сервер):
    ```bash
    git clone https://github.com/mega66613132-glitch/tg-uved.git
    ```
-2. **Открой папку `tg-uved` в Antigravity**.
+2. **Открой папку `tg-uved` в Antigravity, Claude Code или Codex**.
 3. **Напиши агенту в чат:**
-   > *«Помоги настроить такого же Telegram-бота и подключить его к Antigravity по инструкции в этой папке»*
+   > *«Помоги настроить такого же Telegram-бота и подключить его по инструкции в этой папке»*
 4. Агент сам проверит Python, подскажет, как создать бота у `@BotFather`, узнает твой `chat_id`, проверит отправку и всё подключит.
 
 ---
@@ -76,13 +79,18 @@ TG_CHAT_ID=
 python tg_notify.py "Привет! Бот успешно настроен." --title "TG_UVED" --level success
 ```
 
-### 5. Подключи к Antigravity
+### 5. Подключи к нужному агенту
 ```bash
-python setup_antigravity.py
-```
-*(Для предварительной проверки без записи файлов можно добавить флаг `--dry-run`.)*
+# Автоматически для всех найденных агентов (Antigravity / Claude Code / Codex)
+python setup.py
 
-После этого **перезапусти Antigravity** — инструмент `send_telegram_notification` и глобальное правило уведомлений станут доступны во всех проектах.
+# Или для конкретных:
+python setup.py --target claude codex
+python setup.py --target all
+```
+*(Для предварительной проверки без записи файлов добавь флаг `--dry-run`.)*
+
+После этого **перезапусти агента** — инструмент `send_telegram_notification` и глобальное правило уведомлений станут доступны во всех проектах.
 
 </details>
 
@@ -111,15 +119,15 @@ python tg_notify.py "Упали 2 интеграционных теста" --tit
 tg-uved/
 ├── tg_notify.py                 # CLI-утилита и модуль отправки в Telegram API
 ├── mcp_server.py                # stdio MCP-сервер (инструмент send_telegram_notification)
-├── setup_antigravity.py         # Автоустановщик MCP-конфига и плагина правил
-├── SETUP_FOR_ANTIGRAVITY.md     # Подробный гайд для AI-агента Antigravity
+├── setup.py                     # Универсальный установщик (Antigravity, Claude Code, Codex)
+├── setup_antigravity.py         # Совместимая обёртка для Antigravity
+├── SETUP_FOR_ANTIGRAVITY.md     # Подробный гайд для AI-агента
+├── CLAUDE.md                    # Автоконтекст при открытии в Claude Code
+├── AGENTS.md                    # Автоконтекст при открытии в Codex CLI
+├── .gemini/GEMINI.md            # Автоконтекст при открытии в Antigravity
 ├── .env.example                 # Шаблон конфигурации (токен и chat_id)
-├── .gemini/
-│   └── GEMINI.md                # Контекст для автозапуска настройки в Antigravity
-├── antigravity-plugin/
-│   └── tg-uved/                 # Шаблон глобального плагина правил для Antigravity
-├── tests/
-│   └── test_tg_notify.py        # Юнит-тесты (unittest)
+├── antigravity-plugin/tg-uved/  # Шаблон плагина правил для Antigravity
+├── tests/                       # Юнит-тесты (unittest)
 └── LICENSE                      # Лицензия MIT
 ```
 
